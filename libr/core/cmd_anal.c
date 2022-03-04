@@ -694,6 +694,7 @@ static const char *help_msg_ag[] = {
 	"agi", "[format]", "Imports graph",
 	"agr", "[format]", "References graph",
 	"agR", "[format]", "Global references graph",
+	"agE", "[format]", "Esil AST graph",
 	"agx", "[format]", "Cross references graph",
 	"agg", "[format]", "Custom graph",
 	"ag-", "", "Clear the custom graph",
@@ -10085,6 +10086,18 @@ static inline bool fcn_siwtch_mermaid(RAnalBlock *b, RStrBuf *buf) {
 	return true;
 }
 
+static inline void graph_esil_ast(RCore *core) {
+	if (!core->anal->esil) {
+		eprintf ("Need to init esil!\n");
+		return;
+	}
+	RAnalBlock *bb = r_anal_get_block_at (core->anal, core->offset);
+	if (bb) {
+		RList *l = r_anal_esil_ast_add_bb(core->anal, bb);
+		r_list_free (l);
+	}
+}
+
 static bool cmd_graph_mermaid(RCore *core, bool add_asm) {
 	RAnalFunction *fcn = r_anal_get_fcn_in (core->anal, core->offset, 0);
 	if (!fcn || !fcn->bbs) {
@@ -10322,6 +10335,9 @@ static void cmd_anal_graph(RCore *core, const char *input) {
 			break;
 			}
 		}
+		break;
+	case 'E': // "agE"
+		graph_esil_ast (core);
 		break;
 	case 'x': {// "agx" cross refs
 		RGraph *graph = r_core_anal_codexrefs (core, core->offset);

@@ -15,6 +15,7 @@ r_anal_sources = [
   'data.c',
   'diff.c',
   'esil.c',
+  'esil_ast.c',
   'esil_stats.c',
   'esil_trace.c',
   'esil_plugin.c',

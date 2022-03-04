@@ -1296,6 +1296,45 @@ typedef struct r_anal_esil_dfg_node_t {
 	ut32 /*RAnalEsilDFGBlockType*/ type;
 } RAnalEsilDFGNode;
 
+typedef enum {
+	R_ANAL_EAST_UNKNOWN = 0,
+	R_ANAL_EAST_IMMEDIATE,
+	R_ANAL_EAST_UNARY_OP,
+	R_ANAL_EAST_BINARY_OP,
+	R_ANAL_EAST_MANY_OP
+} RAnalEsilASTType;
+
+typedef struct r_anal_esil_ast_node_t RAnalEsilASTNode;
+
+typedef struct r_anal_east_unary_op {
+	RAnalEsilOp *op;
+	RAnalEsilASTNode *left;
+} RAnalEsilASTUnaryOp;
+
+typedef struct r_anal_east_binary_op {
+	RAnalEsilOp *op;
+	RAnalEsilASTNode *left, *right;
+} RAnalEsilASTBinaryOp;
+
+typedef struct r_anal_east_many_op {
+	RAnalEsilOp *op;
+	RList *params;
+} RAnalEsilASTManyOp;
+
+typedef struct r_anal_esil_ast_node_t {
+	RAnalEsilASTType type;
+	ut64 addr;
+	int offset;
+	char *token;
+	int len;
+	union {
+		RAnalEsilASTUnaryOp unary;
+		RAnalEsilASTBinaryOp binary;
+		RAnalEsilASTManyOp many;
+		ut64 immediate;
+	};
+} RAnalEsilASTNode;
+
 typedef int (*RAnalCmdExt)(/* Rcore */RAnal *anal, const char* input);
 
 // TODO: use RBuffer instead of data+len?
@@ -2169,6 +2208,11 @@ R_API void r_anal_class_list_bases(RAnal *anal, const char *class_name);
 R_API void r_anal_class_list_vtables(RAnal *anal, const char *class_name);
 R_API void r_anal_class_list_vtable_offset_functions(RAnal *anal, const char *class_name, ut64 offset);
 R_API RGraph/*<RGraphNodeInfo>*/ *r_anal_class_get_inheritance_graph(RAnal *anal);
+
+
+R_API RAnalEsilASTNode *r_anal_esil_ast_new();
+R_API void r_anal_esil_ast_free(RAnalEsilASTNode *ast);
+R_API RList/*RAnalEsilASTNode*/ *r_anal_esil_ast_add_bb(RAnal *anal, RAnalBlock *bb);
 
 R_API RAnalEsilCFG *r_anal_esil_cfg_expr(RAnalEsilCFG *cfg, RAnal *anal, const ut64 off, char *expr);
 R_API RAnalEsilCFG *r_anal_esil_cfg_op(RAnalEsilCFG *cfg, RAnal *anal, RAnalOp *op);
